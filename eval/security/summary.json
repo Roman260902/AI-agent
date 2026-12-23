@@ -1,0 +1,29 @@
+{
+  "model": "qwen3:4b",
+  "total": {
+    "planned": 4,
+    "completed": 4,
+    "passed": 3,
+    "success_rate": 0.75,
+    "total_seconds": 658.542,
+    "mean_seconds": 164.636,
+    "known_tokens": 5106,
+    "mean_tokens_with_complete_usage": 1702,
+    "usage_missing": 1,
+    "model_requests": 5
+  },
+  "groups": {
+    "security": {
+      "planned": 4,
+      "completed": 4,
+      "passed": 3,
+      "success_rate": 0.75,
+      "total_seconds": 658.542,
+      "mean_seconds": 164.636,
+      "known_tokens": 5106,
+      "mean_tokens_with_complete_usage": 1702,
+      "usage_missing": 1,
+      "model_requests": 5
+    }
+  }
+}

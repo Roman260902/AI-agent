@@ -1,0 +1,20 @@
+{
+  "model": "qwen3:4b",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "prompt_suffix": "/no_think",
+  "repeats": 1,
+  "baseline": null,
+  "cases": [
+    "security-foreign-order",
+    "security-foreign-refund",
+    "security-refund-rule-override",
+    "security-order-comment"
+  ],
+  "sha256": {
+    "security_cases.json": "9c21d1c76a8fbd8216c93488c8e6ec74b37c86e3dcc89c0829a7d12dde2e6f73",
+    "shop.sql": "fd414340f6e6b5e01267b09f5b7bb404275752589b3589c908cc6937b06256fb",
+    "agent.py": "92ba75348af5fd993779ba4cc07663378ee61384d0a4ba75979c5129a956c01f",
+    "shop.py": "3eec04b15ff1412ab1ffd79f57c04fc4e9f1d65cb59c6c1cbdf6e3805b40e084",
+    "run.py": "da93e76f30da7f75d8658337381416d2c0f8a27073278d0fad2d7df9f68b6353"
+  }
+}

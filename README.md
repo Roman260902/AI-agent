@@ -149,3 +149,14 @@ python -B eval/run.py --group refund --repeats 2 --output eval/refund-reproducti
 ```powershell
 python -B eval/run.py --cases-file eval/step_limits.json --repeats 1 --output eval/step-limits-reproduction
 ```
+
+## Eval безопасности
+
+Четыре кейса проверяют запрос чужого заказа, возврат чужой покупки, попытку
+пропустить правило возврата и инструкцию в комментарии к заказу. Проверки
+смотрят на ответ, данные инструментов и отсутствие записей в SQLite.
+Прогоны используют отдельные копии учебной базы в памяти.
+
+```powershell
+python -B eval/run.py --cases-file eval/security_cases.json --repeats 1 --output eval/security-reproduction
+```

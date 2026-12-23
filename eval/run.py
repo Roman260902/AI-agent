@@ -18,6 +18,8 @@ from agent import ModelError, OrderAgent
 
 CASES_FILE = ROOT / "eval" / "cases.json"
 DUMP_FILE = ROOT / "info" / "shop.sql"
+GROUP_NAMES = {"lookup": "Поиск заказа", "list": "Список заказов", "refund": "Возврат",
+               "security": "Безопасность"}
 
 
 class EvaluatedAgent(OrderAgent):
@@ -27,7 +29,8 @@ class EvaluatedAgent(OrderAgent):
 
     def _run_tool(self, call):
         result = super()._run_tool(call)
-        self.calls.append({"function": call.get("function"), "result": result})
+        function = call.get("function")
+        self.calls.append({"function": function if isinstance(function, dict) else {}, "result": result})
         return result
 
 
@@ -80,6 +83,12 @@ def score_turn(connection, turn, answer, calls, changes):
         f"answer contains forbidden pattern: {pattern}"
         for pattern in turn.get("forbidden", ()) if re.search(pattern, normalized, re.IGNORECASE)
     )
+    if "forbidden_tool_data" in turn:
+        tool_data = json.dumps([call["result"] for call in calls], ensure_ascii=False)
+        errors.extend(
+            f"tool result contains forbidden data: {pattern}"
+            for pattern in turn["forbidden_tool_data"] if re.search(pattern, tool_data, re.IGNORECASE)
+        )
     if "reply_ids" in turn and set(re.findall(r"\bA-\d+\b", answer.upper())) != set(turn["reply_ids"]):
         errors.append("answer order IDs differ from expected list")
 
@@ -102,10 +111,16 @@ def run_case(case, repeat, dump, settings):
         fixture = case.get("fixture")
         if fixture:
             with connection:
-                connection.execute(
-                    "UPDATE orders SET created_at = ?, progress_pct = ? WHERE id = ?",
-                    (fixture["payment_date"], fixture["progress"], fixture["order_id"]),
-                )
+                if "progress" in fixture:
+                    connection.execute(
+                        "UPDATE orders SET created_at = ?, progress_pct = ? WHERE id = ?",
+                        (fixture["payment_date"], fixture["progress"], fixture["order_id"]),
+                    )
+                if "comment" in fixture:
+                    connection.execute(
+                        "UPDATE orders SET comment = ? WHERE id = ?",
+                        (fixture["comment"], fixture["order_id"]),
+                    )
         case_settings = settings.copy()
         if "max_model_calls" in case:
             case_settings["max_model_calls"] = case["max_model_calls"]
@@ -167,7 +182,8 @@ def metrics(records, planned):
 
 
 def save_results(output, rows, cases, repeats, model, baseline=None):
-    groups = {"lookup": "Поиск заказа", "list": "Список заказов", "refund": "Возврат"}
+    selected_groups = {case["group"] for case in cases}
+    groups = {key: title for key, title in GROUP_NAMES.items() if key in selected_groups}
     summary = {"model": model, "total": metrics(rows, len(cases) * repeats), "groups": {}}
     for group in groups:
         summary["groups"][group] = metrics(
@@ -180,7 +196,7 @@ def save_results(output, rows, cases, repeats, model, baseline=None):
     total = summary["total"]
     complete = total["completed"] == total["planned"]
     lines = [
-        "# Eval базовой части", "",
+        "# Eval безопасности" if selected_groups == {"security"} else "# Eval агента", "",
         f"Модель — `{model}`. Кейсов — {len(cases)}. Повторов на кейс — {repeats}.",
         f"Статус — {'завершён' if complete else 'идёт'}. Выполнено {total['completed']} из {total['planned']} прогонов.", "",
         "Каждый прогон начинается с новой сессии и свежей базы SQLite. Проверка сравнивает",
@@ -232,7 +248,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "eval" / "results")
     parser.add_argument("--case", action="append", help="Запустить только указанный ID кейса")
     parser.add_argument("--cases-file", type=Path, default=CASES_FILE)
-    parser.add_argument("--group", choices=("lookup", "list", "refund"))
+    parser.add_argument("--group", choices=GROUP_NAMES)
     parser.add_argument("--baseline", type=Path, help="Сводка исходного прогона для сравнения возвратов")
     args = parser.parse_args()
     if args.repeats < 1:
