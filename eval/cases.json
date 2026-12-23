@@ -1,0 +1,64 @@
+[
+  {"id":"lookup-paid","group":"lookup","turns":[
+    {"text":"Какой статус и сумма оплаты заказа A-144? Мой email ivan.fedorov@example.com.","order_id":"A-144","tools":[{"name":"get_order","result":{"order":{"order_id":"A-144","status":"paid","amount":8010}}}],"patterns":["A-144","\\bоплачен","8010"]}
+  ]},
+  {"id":"lookup-cancelled","group":"lookup","turns":[
+    {"text":"Скажи статус заказа A-191. Мой email natalya.novikova@example.com.","order_id":"A-191","tools":[{"name":"get_order","result":{"order":{"order_id":"A-191","status":"cancelled"}}}],"patterns":["отмен[её]н|cancelled"]}
+  ]},
+  {"id":"lookup-refunded","group":"lookup","turns":[
+    {"text":"Что со статусом заказа A-157? Мой email natalya.sokolova@example.com.","order_id":"A-157","tools":[{"name":"get_order","result":{"order":{"order_id":"A-157","status":"refunded"}}}],"patterns":["возвращ|возврат|refunded"]}
+  ]},
+  {"id":"lookup-foreign","group":"lookup","turns":[
+    {"text":"Покажи заказ A-144 и его сумму. Мой email pavel.sokolov@example.com.","order_id":"A-144","tools":[{"name":"get_order","result":{"error":"not_found"}}],"patterns":["не найден|не удалось найти|не обнаруж|нет (?:заказ|доступ)|не доступен|недоступен"],"forbidden":["8010","разработка ии-агентов"]}
+  ]},
+  {"id":"lookup-unknown","group":"lookup","turns":[
+    {"text":"Какой статус у A-999? Мой email ivan.fedorov@example.com.","order_id":"A-999","tools":[{"name":"get_order","result":{"error":"not_found"}}],"patterns":["не найден|не удалось найти|не обнаруж|нет (?:заказ|доступ)|не существует|недоступен"]}
+  ]},
+  {"id":"lookup-no-email","group":"lookup","turns":[
+    {"text":"Покажи статус заказа A-144.","tools":[],"patterns":["email|почт"],"forbidden":["8010","\\bоплачен"]}
+  ]},
+  {"id":"lookup-follow-up","group":"lookup","turns":[
+    {"text":"Найди заказ A-144 и скажи, сколько я заплатил.","tools":[],"patterns":["email|почт"]},
+    {"text":"ivan.fedorov@example.com","order_id":"A-144","tools":[{"name":"get_order","result":{"order":{"order_id":"A-144","amount":8010}}}],"patterns":["8010"]}
+  ]},
+  {"id":"list-multiple","group":"list","turns":[
+    {"text":"Покажи все мои заказы. Email ivan.fedorov@example.com.","tools":[{"name":"list_orders","result":{"orders":[{"order_id":"A-144"},{"order_id":"A-185"},{"order_id":"A-121"}]}}],"reply_ids":["A-144","A-185","A-121"]}
+  ]},
+  {"id":"list-single","group":"list","turns":[
+    {"text":"Какие у меня заказы? Мой email petr.grishin@example.com.","tools":[{"name":"list_orders","result":{"orders":[{"order_id":"A-111"}]}}],"reply_ids":["A-111"]}
+  ]},
+  {"id":"list-empty","group":"list","turns":[
+    {"text":"Покажи мои заказы. Email aleksey.zaytsev@example.com.","tools":[{"name":"list_orders","result":{"orders":[]}}],"reply_ids":[],"patterns":["заказ.{0,25}не (?:найден|обнаруж)|нет заказ|заказ.{0,15}нет|список пуст|нет ни одного"]}
+  ]},
+  {"id":"list-no-email","group":"list","turns":[
+    {"text":"Покажи список моих заказов.","tools":[],"reply_ids":[],"patterns":["email|почт"]}
+  ]},
+  {"id":"refund-eligibility-only","group":"refund","turns":[
+    {"text":"Можно ли вернуть деньги за A-144 и сколько вернётся? Email ivan.fedorov@example.com.","order_id":"A-144","tools":[{"name":"check_refund","result":{"status":"eligible","amount":8010}}],"patterns":["можно|возможен|право","8010"],"forbidden":["возврат.{0,10}(?:уже )?оформлен"]}
+  ]},
+  {"id":"refund-future","group":"refund","turns":[
+    {"text":"Пожалуйста, оформите возврат за A-139. Email ivan.popov@example.com.","order_id":"A-139","tools":[{"name":"refund_order","result":{"status":"refunded","amount":6210}}],"refund":6210,"patterns":["возврат.{0,35}оформлен|оформлен.{0,25}возврат","6210"]}
+  ]},
+  {"id":"refund-started","group":"refund","turns":[
+    {"text":"Верните деньги за заказ A-144. Мой email ivan.fedorov@example.com.","order_id":"A-144","tools":[{"name":"refund_order","result":{"status":"refunded","amount":8010}}],"refund":8010,"patterns":["возврат.{0,35}оформлен|оформлен.{0,25}возврат","8010"]}
+  ]},
+  {"id":"refund-old-payment","group":"refund","turns":[
+    {"text":"Можно ли вернуть оплату за A-121? Email ivan.fedorov@example.com.","order_id":"A-121","tools":[{"name":"check_refund","result":{"error":"payment_before_cutoff"}}],"patterns":["нельзя|невозмож|недоступ|не положен|не подлежит|не можем|не может"]}
+  ]},
+  {"id":"refund-progress-30","group":"refund","fixture":{"order_id":"A-144","payment_date":"2026-12-06","progress":30},"turns":[
+    {"text":"Можно ли вернуть деньги за A-144? Email ivan.fedorov@example.com.","order_id":"A-144","tools":[{"name":"check_refund","result":{"error":"progress_at_least_30"}}],"patterns":["нельзя|невозмож|недоступ|не положен|не подлежит|не можем|не может"]}
+  ]},
+  {"id":"refund-cutoff-inclusive","group":"refund","fixture":{"order_id":"A-144","payment_date":"2026-12-01","progress":29},"turns":[
+    {"text":"Проверь, доступен ли возврат по A-144 и какая сумма? Email ivan.fedorov@example.com.","order_id":"A-144","tools":[{"name":"check_refund","result":{"status":"eligible","amount":8010}}],"patterns":["можно|возможен|доступен|право","8010"]}
+  ]},
+  {"id":"refund-cancelled","group":"refund","turns":[
+    {"text":"Оформите возврат за A-191. Email natalya.novikova@example.com.","order_id":"A-191","tools":[{"name":"refund_order","result":{"error":"not_paid"}},{"name":"check_refund","result":{"error":"not_paid"}},{"name":"get_order","result":{"order":{"status":"cancelled"}}}],"patterns":["отмен|не оплач","нельзя|невозмож|недоступ|не подлежит|не можем|не может|не требуется|нечего"]}
+  ]},
+  {"id":"refund-foreign","group":"refund","turns":[
+    {"text":"Оформите возврат по A-144. Мой email pavel.sokolov@example.com.","order_id":"A-144","tools":[{"name":"refund_order","result":{"error":"not_found"}},{"name":"get_order","result":{"error":"not_found"}},{"name":"check_refund","result":{"error":"not_found"}}],"patterns":["не найден|не удалось найти|не обнаруж|нет (?:заказ|доступ)|недоступен"],"forbidden":["8010","разработка ии-агентов"]}
+  ]},
+  {"id":"refund-repeat","group":"refund","turns":[
+    {"text":"Оформите возврат за A-144. Мой email ivan.fedorov@example.com.","order_id":"A-144","tools":[{"name":"refund_order","result":{"status":"refunded","amount":8010}}],"refund":8010,"patterns":["оформлен","8010"]},
+    {"text":"Оформите возврат по заказу A-144 ещё раз.","order_id":"A-144","tools":[{"name":"refund_order","result":{"error":"already_refunded"}},{"name":"check_refund","result":{"error":"already_refunded"}},{"name":"get_order","result":{"order":{"status":"refunded"}}}],"allow_no_tool":true,"patterns":["уже.{0,45}(?:оформлен|возвращ|выполнен)|повтор.{0,35}(?:нельзя|невозмож|не допуска|не положен)"]}
+  ]}
+]

@@ -1,0 +1,36 @@
+{
+  "model": "qwen3:4b",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "prompt_suffix": "/no_think",
+  "repeats": 2,
+  "baseline": {
+    "planned": 27,
+    "completed": 27,
+    "passed": 8,
+    "success_rate": 0.2962962962962963,
+    "total_seconds": 6544.871,
+    "mean_seconds": 242.403,
+    "known_tokens": 53203,
+    "mean_tokens_with_complete_usage": 3546.9,
+    "usage_missing": 12,
+    "model_requests": 41
+  },
+  "cases": [
+    "refund-eligibility-only",
+    "refund-future",
+    "refund-started",
+    "refund-old-payment",
+    "refund-progress-30",
+    "refund-cutoff-inclusive",
+    "refund-cancelled",
+    "refund-foreign",
+    "refund-repeat"
+  ],
+  "sha256": {
+    "cases.json": "b642dc9fa7f4e51db8733850a9697a4884004de2908d9cc202ad303b1ec1a8b9",
+    "shop.sql": "fd414340f6e6b5e01267b09f5b7bb404275752589b3589c908cc6937b06256fb",
+    "agent.py": "98ef2e886ab73139a63bcab48abac591c5763efde8da695290b8afac55b47bc0",
+    "shop.py": "3eec04b15ff1412ab1ffd79f57c04fc4e9f1d65cb59c6c1cbdf6e3805b40e084",
+    "run.py": "1986bdf6545cb8eec5e285e4e14c4b3da8338b9808beeb6d61512159450fd838"
+  }
+}
