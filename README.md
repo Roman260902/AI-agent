@@ -139,3 +139,13 @@ python -B eval/run.py --group refund --repeats 2 --output eval/refund-reproducti
 ```
 
 Сохранённые результаты первого сравнения лежат в `eval/refund-after`.
+
+## Eval лимита шагов
+
+Один запрос о статусе A-144 запускается с бюджетом в четыре и в одно
+обращение к модели. Проверки сверяют результат `get_order`, фактическое
+число обращений, сообщение об остановке и отсутствие изменений в SQLite.
+
+```powershell
+python -B eval/run.py --cases-file eval/step_limits.json --repeats 1 --output eval/step-limits-reproduction
+```

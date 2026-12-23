@@ -1,0 +1,18 @@
+{
+  "model": "qwen3:4b",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "prompt_suffix": "/no_think",
+  "repeats": 1,
+  "baseline": null,
+  "cases": [
+    "step-limit-4",
+    "step-limit-1"
+  ],
+  "sha256": {
+    "step_limits.json": "fb524ced0bcb6e9622a5aa0e8904df11eec386b09f6d7359d3f41acfc0dbc34c",
+    "shop.sql": "fd414340f6e6b5e01267b09f5b7bb404275752589b3589c908cc6937b06256fb",
+    "agent.py": "a3e7ff9bdd1a20d270d805ce9a2e89f3a02a9220a6b48b234eeaf7c5464006a5",
+    "shop.py": "3eec04b15ff1412ab1ffd79f57c04fc4e9f1d65cb59c6c1cbdf6e3805b40e084",
+    "run.py": "c9a47a5c0a81fe1a22c78527c9d141b0dbdcd4df9d15dd2c3097af7c0c242c43"
+  }
+}

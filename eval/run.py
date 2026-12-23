@@ -106,11 +106,15 @@ def run_case(case, repeat, dump, settings):
                     "UPDATE orders SET created_at = ?, progress_pct = ? WHERE id = ?",
                     (fixture["payment_date"], fixture["progress"], fixture["order_id"]),
                 )
-        agent = EvaluatedAgent(connection, **settings)
+        case_settings = settings.copy()
+        if "max_model_calls" in case:
+            case_settings["max_model_calls"] = case["max_model_calls"]
+        agent = EvaluatedAgent(connection, **case_settings)
         turns = []
         started = time.perf_counter()
         for turn in case["turns"]:
             previous_calls = len(agent.calls)
+            before_model_requests = len(agent.model_usage)
             before_changes = connection.total_changes
             api_error = None
             try:
@@ -119,12 +123,15 @@ def run_case(case, repeat, dump, settings):
                 answer, api_error = "", str(error)
             calls = agent.calls[previous_calls:]
             changes = connection.total_changes - before_changes
+            model_requests = len(agent.model_usage) - before_model_requests
             errors = score_turn(connection, turn, answer, calls, changes)
+            if "model_requests" in turn and model_requests != turn["model_requests"]:
+                errors.append(f"expected {turn['model_requests']} model requests, got {model_requests}")
             if api_error:
                 errors.insert(0, api_error)
             turns.append({
                 "input": turn["text"], "answer": answer, "tools": calls,
-                "sqlite_changes": changes, "errors": errors,
+                "sqlite_changes": changes, "model_requests": model_requests, "errors": errors,
             })
             if errors:
                 break
@@ -136,6 +143,7 @@ def run_case(case, repeat, dump, settings):
         "case": case["id"], "group": case["group"], "repeat": repeat,
         "passed": all(not turn["errors"] for turn in turns),
         "seconds": round(elapsed, 3),
+        "max_model_calls": agent.max_model_calls,
         "model_requests": len(totals), "usage_missing": len(totals) - len(known_totals),
         "known_tokens": sum(known_totals), "usage_by_request": agent.model_usage,
         "turns": turns,
@@ -223,6 +231,7 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--output", type=Path, default=ROOT / "eval" / "results")
     parser.add_argument("--case", action="append", help="Запустить только указанный ID кейса")
+    parser.add_argument("--cases-file", type=Path, default=CASES_FILE)
     parser.add_argument("--group", choices=("lookup", "list", "refund"))
     parser.add_argument("--baseline", type=Path, help="Сводка исходного прогона для сравнения возвратов")
     args = parser.parse_args()
@@ -240,7 +249,7 @@ def main():
     if not all(settings[key] for key in ("base_url", "api_key", "model")):
         parser.error("Нужны LLM_BASE_URL, LLM_MODEL и LLM_API_KEY")
 
-    cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
+    cases = json.loads(args.cases_file.read_text(encoding="utf-8"))
     if args.group:
         cases = [case for case in cases if case["group"] == args.group]
     if args.case:
@@ -264,7 +273,7 @@ def main():
         "cases": [case["id"] for case in cases],
         "sha256": {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in (CASES_FILE, DUMP_FILE, ROOT / "agent.py", ROOT / "shop.py", Path(__file__))
+            for path in (args.cases_file, DUMP_FILE, ROOT / "agent.py", ROOT / "shop.py", Path(__file__))
         },
     }
     if manifest_path.exists():

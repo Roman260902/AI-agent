@@ -103,12 +103,16 @@ class OrderAgent:
         api_key: str,
         model: str,
         prompt_suffix: str = "",
+        max_model_calls: int = MAX_MODEL_CALLS,
     ) -> None:
         self.connection = connection
         self.endpoint = base_url.rstrip("/") + "/chat/completions"
         self.api_key = api_key
         self.model = model
         self.prompt_suffix = prompt_suffix
+        if max_model_calls < 1:
+            raise ValueError("Лимит обращений к модели должен быть не меньше одного.")
+        self.max_model_calls = max_model_calls
         self.reset()
 
     def reset(self) -> None:
@@ -162,7 +166,7 @@ class OrderAgent:
             *self.history,
             {"role": "user", "content": user_message},
         ]
-        for _ in range(MAX_MODEL_CALLS):
+        for _ in range(self.max_model_calls):
             assistant = self._complete(messages)
             messages.append(assistant)
             calls = assistant.get("tool_calls") or []
@@ -183,7 +187,10 @@ class OrderAgent:
                     "content": json.dumps(result, ensure_ascii=False),
                 })
 
-        answer = "Не удалось получить ответ за отведённое число шагов. Уточните запрос."
+        answer = (
+            f"Достигнут лимит обращений к модели ({self.max_model_calls}). "
+            "Не удалось сформулировать ответ."
+        )
         self.history = messages[1:] + [{"role": "assistant", "content": answer}]
         return answer
 

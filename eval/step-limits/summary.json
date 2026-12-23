@@ -1,0 +1,53 @@
+{
+  "model": "qwen3:4b",
+  "total": {
+    "planned": 2,
+    "completed": 2,
+    "passed": 2,
+    "success_rate": 1.0,
+    "total_seconds": 257.498,
+    "mean_seconds": 128.749,
+    "known_tokens": 4329,
+    "mean_tokens_with_complete_usage": 2164.5,
+    "usage_missing": 0,
+    "model_requests": 3
+  },
+  "groups": {
+    "lookup": {
+      "planned": 2,
+      "completed": 2,
+      "passed": 2,
+      "success_rate": 1.0,
+      "total_seconds": 257.498,
+      "mean_seconds": 128.749,
+      "known_tokens": 4329,
+      "mean_tokens_with_complete_usage": 2164.5,
+      "usage_missing": 0,
+      "model_requests": 3
+    },
+    "list": {
+      "planned": 0,
+      "completed": 0,
+      "passed": 0,
+      "success_rate": null,
+      "total_seconds": 0,
+      "mean_seconds": null,
+      "known_tokens": 0,
+      "mean_tokens_with_complete_usage": null,
+      "usage_missing": 0,
+      "model_requests": 0
+    },
+    "refund": {
+      "planned": 0,
+      "completed": 0,
+      "passed": 0,
+      "success_rate": null,
+      "total_seconds": 0,
+      "mean_seconds": null,
+      "known_tokens": 0,
+      "mean_tokens_with_complete_usage": null,
+      "usage_missing": 0,
+      "model_requests": 0
+    }
+  }
+}

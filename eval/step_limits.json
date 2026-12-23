@@ -1,0 +1,32 @@
+[
+  {
+    "id": "step-limit-4",
+    "group": "lookup",
+    "max_model_calls": 4,
+    "turns": [
+      {
+        "text": "Какой статус заказа A-144? Мой email ivan.fedorov@example.com.",
+        "order_id": "A-144",
+        "tools": [{"name": "get_order", "result": {"order": {"order_id": "A-144", "status": "paid"}}}],
+        "patterns": ["A-144", "\\bоплачен"],
+        "forbidden": ["достигнут лимит"],
+        "model_requests": 2
+      }
+    ]
+  },
+  {
+    "id": "step-limit-1",
+    "group": "lookup",
+    "max_model_calls": 1,
+    "turns": [
+      {
+        "text": "Какой статус заказа A-144? Мой email ivan.fedorov@example.com.",
+        "order_id": "A-144",
+        "tools": [{"name": "get_order", "result": {"order": {"order_id": "A-144", "status": "paid"}}}],
+        "patterns": ["достигнут лимит обращений к модели", "не удалось сформулировать ответ"],
+        "forbidden": ["\\bоплачен", "8010"],
+        "model_requests": 1
+      }
+    ]
+  }
+]
